@@ -1,0 +1,37 @@
+---
+title: "compendium_final"
+output: html_document
+date: "2026-12-04"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Introduction
+
+------------------------------------------------------------------------
+
+## Experimental Design
+
+## Workflow
+
+------------------------------------------------------------------------
+
+## Quality control
+
+## 
+
+## Preprocessing
+
+## 
+
+## Analysis
+
+## Summary
+
+------------------------------------------------------------------------
+
+## Next steps
+
+------------------------------------------------------------------------
