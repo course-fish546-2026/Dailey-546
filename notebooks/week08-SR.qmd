@@ -1,0 +1,212 @@
+---
+title: "Week 08 - eDNA and metabarcoding"
+author: Kenna
+---
+
+### 1. This week's analysis
+
+I can use my project data for this weeks analysis, using the 16S V3-V4 amplicons from polar bear mb swabs. This notebook uses the saved QIIME 2 results from the [Week 3 workflow](week03.qmd). Primers are S-D-Bact-0341-b-S-17/S-D-Bact-0785-a-A-21. My cutadapt settings used 8 cores and discarded untrimmed reads. I used SILVA 138.2 trained classifier.
+
+```{bash}
+# Stop if the archive cannot be read or the export fails
+set -euo pipefail
+
+# Locate the Week 3 artifact and create the Week 8 output folder
+artifact="../output/week3/03.2-metabarcoding-workflow/16s-dada2-stats.qza"
+output_dir="../output/week8"
+mkdir -p "$output_dir"
+
+# Read the table inside the QIIME 2 file and save the sample IDs and read counts
+# Keep the unzip command and the quoted archive path pattern on the same line
+unzip -p "$artifact" '*/data/stats.tsv' | awk 'BEGIN { FS = "\t"; OFS = "," } $1 != "#q2:types" { print $1, $2, $3, $5, $6, $8 }' > "$output_dir/read-survival.csv"
+```
+
+```{r}
+output_dir <- "../output/week8"
+# Load the CSV written by Bash and select the read-count columns in pipeline order
+stats_file <- file.path(output_dir, "read-survival.csv")
+if (!file.exists(stats_file) || file.size(stats_file) == 0) {
+  stop("Run the Bash export first and check that read-survival.csv has data.")
+}
+stats <- read.csv(stats_file, check.names = FALSE)
+stages <- c("input", "filtered", "denoised", "merged", "non-chimeric")
+
+# Sum counts across samples and calculate the percentage remaining relative to DADA2 input.
+totals <- colSums(stats[stages])
+print(data.frame(
+  Stage = names(totals),
+  Reads = unname(totals),
+  Percent_of_DADA2_input = round(100 * unname(totals) / totals[["input"]], 1)
+), row.names = FALSE)
+
+```
+
+```{r}
+# Extract one table from a QIIME 2 archive into a temporary folder and remove it after reading
+read_artifact <- function(path, filename) {
+  # List archive entries and check that exactly one matches the requested table
+  entries <- unzip(path, list = TRUE)$Name
+  entry <- entries[endsWith(entries, paste0("/data/", filename))]
+  stopifnot(length(entry) == 1L)
+  #Create a temporary extraction folder
+  directory <- tempfile("qiime-export-")
+  dir.create(directory)
+  on.exit(unlink(directory, recursive = TRUE))
+  extracted <- unzip(path, files = entry, exdir = directory)
+  read.delim(extracted, check.names = FALSE)
+}
+
+# Read the ASV-by-sample count table
+features <- read.delim("../output/project/asv-counts/feature-table.tsv",
+                       skip = 1, check.names = FALSE)
+# Match ASV IDs to their taxonomic lineages. Keep counts without a match under Unassigned
+taxonomy <- read_artifact("../output/project/16s-taxonomy.qza", "taxonomy.tsv")
+lineage <- taxonomy$Taxon[match(features[[1]], taxonomy[["Feature ID"]])]
+lineage[is.na(lineage) | lineage == ""] <- "Unassigned"
+asv_counts <- as.matrix(features[-1])
+# Sum ASV counts by lineage, then transpose to put samples in rows
+taxon_counts <- t(rowsum(asv_counts, lineage))
+write.csv(taxon_counts, file.path(output_dir, "asv-table.csv"))
+```
+
+[per-sample survival table](../output/week8/read-survival.csv) and [sample taxon count table](../output/week8/asv-table.csv).
+
+```{r}
+# data/raw is gitignored, so check that the blank files are present before using them
+blank_dir <- "../data/raw/week08-blanks"
+have_blanks <- all(file.exists(file.path(blank_dir,
+  c("blank_summary.csv", "blank_detected_asvs.csv"))))
+if (!have_blanks) cat("Blank files not found in", blank_dir,
+                      "- skipping the extraction-blank summary.\n")
+```
+
+```{r, eval=have_blanks}
+#Load the per-blank counts and the list of ASVs detected in blanks
+blanks <- read.csv(file.path(blank_dir, "blank_summary.csv"))
+blank_asvs <- read.csv(file.path(blank_dir, "blank_detected_asvs.csv"))
+
+#Load the  ASV count table and the sample metadata
+features <- read.delim(
+  "../output/project/asv-counts/feature-table.tsv",
+  skip = 1,
+  check.names = FALSE
+)
+metadata <- read.delim("../data/metadata2.tsv", check.names = FALSE)
+
+# Find count columns for wild and zoo bear specimens
+bear_ids <- metadata[["sample-id"]][metadata$Population %in% c("Wild", "Zoo")]
+bear_columns <- intersect(bear_ids, names(features)[-1])
+if (length(bear_columns) == 0) {
+  stop("No wild or zoo sample IDs matched the ASV count table.")
+}
+
+# An ASV counts as present if it has at least one read in any bear sample.
+present_in_bears <- Reduce(`|`, lapply(features[bear_columns], function(counts) {
+  counts > 0
+}))
+detected_in_blanks <- unique(blank_asvs$asv_id)
+shared_asvs <- intersect(detected_in_blanks, features[[1]][present_in_bears])
+
+cat("Extraction blanks:", nrow(blanks), "\n")
+cat("Total bacterial reads in blanks:", sum(blanks$bacterial_reads), "\n")
+cat("Reads per blank:", min(blanks$bacterial_reads), "to",
+    max(blanks$bacterial_reads), "\n")
+cat("ASVs per blank:", min(blanks$detected_asvs), "to",
+    max(blanks$detected_asvs), "\n")
+cat("Distinct ASVs across blanks:", length(detected_in_blanks), "\n")
+cat("Blank ASVs also detected in bear specimens:", length(shared_asvs), "\n")
+
+
+out_dir <- "../output/week8"
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+write.csv(blanks[c("sample_id", "bacterial_reads", "detected_asvs")],
+          file.path(out_dir, "extraction-blank-summary.csv"), row.names = FALSE)
+write.csv(data.frame(asv_id = shared_asvs),
+          file.path(out_dir, "blank-asvs-shared-with-bears.csv"), row.names = FALSE)
+```
+
+I used my nine extraction blanks as negative controls to check for background bacterial DNA introduced during sample processing. After processing, the blanks contained 518 bacterial reads in total (between 3--148 per blank) and 20 distinct ASVs. Thirteen of those ASVs also appeared in the feature table. This overlap means I should probably interpret low-read detections of those ASVs cautiously. An ASV can occur in both a blank and a real sample, so overlap alone doesn't prove contamination.
+
+```{r}
+# Loading ASV counts and matching the bear samples to their metadata
+features <- read.delim(
+  "../output/project/asv-counts/feature-table.tsv",
+  skip = 1, check.names = FALSE
+)
+metadata <- read.delim("../data/metadata2.tsv", check.names = FALSE)
+study <- subset(metadata, Population %in% c("Wild", "Zoo") &
+                  !is.na(Anatomical_site) & Anatomical_site != "")
+ids <- intersect(study[["sample-id"]], names(features)[-1])
+study <- study[match(ids, study[["sample-id"]]), , drop = FALSE]
+
+# Put samples in rows and remove samples with no reads
+counts <- t(as.matrix(features[ids]))
+depth <- rowSums(counts)
+keep <- depth > 0
+counts <- counts[keep, , drop = FALSE]
+study <- study[keep, , drop = FALSE]
+relative <- counts / depth[keep]
+
+out_dir <- "../output/week8"
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+colors <- c(Wild = "#187A69", Zoo = "#A95128")
+sites <- sort(unique(study$Anatomical_site))
+
+# Alpha diversity: count the number of ASVs detected in each sample
+study$richness <- rowSums(counts > 0)
+study$Population <- factor(study$Population, levels = names(colors))
+
+png(file.path(out_dir, "alpha-richness-by-site.png"), width = 1200, height = 800)
+par(mfrow = c(ceiling(length(sites) / 3), min(3, length(sites))))
+for (site in sites) {
+  samples <- study[study$Anatomical_site == site, , drop = FALSE]
+  boxplot(richness ~ Population, data = samples, drop = FALSE, outline = FALSE,
+          main = site, xlab = "", ylab = "Observed ASVs",
+          ylim = c(0, max(study$richness)))
+  points(jitter(as.integer(samples$Population), amount = 0.12), samples$richness,
+         pch = 16, col = colors[as.character(samples$Population)])
+}
+invisible(dev.off())
+
+# Beta diversity: Bray–Curtis compares community composition.
+
+bray <- dist(relative, method = "manhattan")
+bray[] <- bray[] / 2
+coordinates <- cmdscale(bray, k = 2)
+
+# Fit one ordination and use the same axes and limits in every site panel
+png(file.path(out_dir, "beta-bray-curtis-by-site.png"), width = 1200, height = 800)
+par(mfrow = c(ceiling(length(sites) / 3), min(3, length(sites))))
+for (site in sites) {
+  at_site <- study$Anatomical_site == site
+  plot(coordinates[at_site, 1], coordinates[at_site, 2],
+       xlim = range(coordinates[, 1]), ylim = range(coordinates[, 2]),
+       main = site, xlab = "PCoA axis 1", ylab = "PCoA axis 2",
+       pch = 16, col = colors[as.character(study$Population[at_site])])
+  legend("topright", legend = names(colors), col = colors, pch = 16,
+         bty = "n", cex = 0.8)
+}
+invisible(dev.off())
+```
+
+![Observed ASV richness by population and anatomical site](../output/week8/alpha-richness-by-site.png)
+
+![Bray--Curtis community composition by population and anatomical site](../output/week8/beta-bray-curtis-by-site.png)
+
+### 2. Reflection questions
+
+1.  Marker choice is an important decision in what you want to get out of your sample. Different gene markers exist because no single region of DNA has the right evolutionary speed, copy number, or primer compatibility to answer every biological question across all organisms For example, I have swabs from polar bear reproductive sites. I am interesting in answering questions about the microbiome, so I used 16s, a marker that is widely used for getting a broad survey of the bacterial community in a sample. If I was more interested in the fungal community at these sites, I would have to use a different gene marker like ITS that is more appropriate for resolution of fungal species.
+2.  I actually have already experienced blanks and other types of controls being very important in this specific dataset. When the sequencing results were first returned to us, the manifest was not correct and so reads were assigned to incorrect samples! This yielded incorrect (and way less exciting) downstream analyses. I would have never known this had happened if I had not had mock community positive controls. They had none of the bacteria that are known in the mock community and tons of other random stuff. This alerted me something was wrong. Additionally, some of my samples are pretty low biomass so it's important to have blanks that can let me know where contamination is potentially introduced through things like contaminated reagents. I have even heard this called the "kitome".
+3.  Read counts come with several caveats for interpreting ecological inference. There are many different things that can affect the relationship between read counts and the amount of bacteria in a sample. Bias can be introduced at any step in the process. For example, during an extraction, the efficiency of lysis of different cells can explain differences in the amount of bacteria in a sample. There may be a bacteria in the sample with a thick cell wall that is resistant to lysis, and therefore less likely to be lysed open for DNA to be extracted. That doesn't mean there's any less bacteria in the sample. Similarly, sequencing depth that is too shallow can miss rare taxa, or get fewer reads for a bacteria that may be relatively plentiful.
+
+### 3. Project progress
+
+Made project compendium document, figured out my final endpoint. Drafted an outline with a mock final figure
+
+### 4. Where I'm stuck
+
+I actually think I'm ok right now!
+
+### 5. Next week
+
+This weekend I am wrapping up my final project compendium and finishing organizing my repo.
