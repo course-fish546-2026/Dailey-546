@@ -12,21 +12,45 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ------------------------------------------------------------------------
 
+The North American ex situ polar bear population is aging and reproducing too slowly to sustain itself (Faust & Jungheim, 2025). Few cubs are born, and neonatal mortality is high (Curry et al., 2015). Zoo-housed females also commonly develop perivulvar ulcerative dermatitis, a poorly understood inflammatory condition that has not been reported in wild polar bears (Curry et al., 2024; Travis et al., 2025; Belting et al., 2009). The cause of these lesions and their potential relationship to reproductive health remain unclear.
+
+Studies in other mammals suggest that reproductive microbial communities can influence epithelial barrier function, local immune activity, and resistance to colonization by opportunistic pathogens (Vitale et al., 2021; Plesniarski et al., 2021; Nelson et al., 2015). Shifts in these communities have been associated with adverse reproductive outcomes in humans, and changes in skin microbial communities have been linked to inflammatory conditions in dogs (Su et al., 2024; Hoffmann et al., 2024). These findings have informed this investigation of whether bacterial community composition differs between wild and zoo-housed polar bears and whether those differences are associated with perivulvar lesions in the zoo-housed population.
+
 ## Experimental Design
+
+Epithelial samples (*n*=43) were collected from zoo-housed female polar bears (*n*=6) across multiple institutions during opportunistic sedated examinations in 2024 and 2025. Sample collections were conducted in accordance with approved institutional protocols and relevant permitting requirements. Samples were obtained using a sterile swab from the vulva and vagina. In individuals presenting with peri-vulvar ulcerative lesions, additional swabs were collected from the most severe lesion and, when present, a secondary lesion. Nearby unaffected and healthy-looking skin was also swabbed. Matched reproductive samples were also collected from wild adult female polar bears (*n*=16) from the Southeast Greenland subpopulation during fieldwork in March and April 2025 (*n*=8) and 2026 (*n*=8). Swabs were immediately placed in DNA/RNA Shield (Zymo Research, Irvine, CA, USA) and stored at −20°C until DNA extraction. DNA was extracted using a modified DNEasy PowerSoil Pro Kit (QIAGEN, Hilden, Germany).
+
+16S V3-V4 gene seqencing was performed on an Illumina MiSeq using the following primers: S-D-Bact-0341-b-S-17/S-D-Bact-0785-a-A-21. These have been demonstrated in previous studies to be excellent for a variety of microbiome, including reproductive tissues. The sequencing run also included 9 extraction blanks and 2 known mock-community positive controls.
 
 ## Workflow
 
 ------------------------------------------------------------------------
 
+The 16s paired-end raw reads (compressed, in tarball format) were uploaded for downstream analyses. They were then uncompressed using untar and prepared for the first steps of quality control and preprocessing.
+
+I primarily used QIIME 2 to process paired-end V3--V4 16S rRNA gene reads. I imported the FASTQ files, reviewed per base sequencing quality, and denoised the data to generate an amplicon sequence variant (ASV) table and representative sequences. I assigned taxonomy, reviewed sequencing depth across samples, and used a phylogenetic tree with the feature table to run QIIME 2\'s phylogenetic core metrics workflow. Running core metrics is the current endpoint of my independent analysis.
+
 ## Quality control
 
-## 
+I reviewed the sequencing quality plots before denoising and summarized read counts per sample after denoising. Read counts varied widely, from 1,412 to 4,028,406, with a median of 576,097 reads per sample. I used the alpha rarefaction results and the distribution of read counts to choose a sampling depth of 30,000 reads per sample for core metrics. Samples below that threshold were excluded from that run. The extraction blanks and mock communities provide a way to assess potential background contamination and check whether the workflow recovered the expected taxa.
 
 ## Preprocessing
 
-## 
+-   removing primers and adapter sequences
+
+-   denoising (removing chimeric read)
+
+-   silva classifier
+
+-   feature table
 
 ## Analysis
+
+-   qiime2 core metrics
+
+-   ncbi blast bacteria resolved to only genus level
+
+-   relative abundance
 
 ## Summary
 
