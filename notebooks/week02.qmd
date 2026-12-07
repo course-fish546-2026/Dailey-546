@@ -1,7 +1,11 @@
 ---
 title: "Week 02 -- FASTQ Quality Control"
-author: "Kenna Dailey"
+author: "Kenna"
 date: 10/21/2026
+format: html
+engine: knitr
+execute:
+  enabled: false
 ---
 
 ```{=html}
@@ -41,7 +45,7 @@ head ../data/raw/PB01_END01_S1_R1_001.fastq #making sure it looks right and ther
 
 ```{bash}
 
-/home/shared/FastQC-0.12.1/fastqc ../data/raw/PB01_L01_S3_R1_001.fastq ../data/raw/PB01_L01_S3_R2_001.fastq -o ~/Dailey-546/output/week2
+../shared/FastQC-0.12.1/fastqc ../data/raw/PB01_L01_S3_R1_001.fastq ../data/raw/PB01_L01_S3_R2_001.fastq -o ../output/week2
 
 
 ```

@@ -1,0 +1,57 @@
+---
+title: "Week 9 -- Project synthesis"
+author: Kenna
+editor: visual
+---
+
+## 1. This week's analysis
+
+This week's analysis is work on my project in my [project compendium draft](../compendium_draft.Rmd).
+
+## 2. Reflection questions
+
+1.  What is the main biological claim your project can support right now?
+
+The main biological claim that my project can support right now is that there are microbiome differences between zoo-housed polar bears and wild bears. This includes differences in both microbial composition and diversity.
+
+2.  What evidence would make that claim stronger?
+
+    The strongest next step would be to formally test whether the microbiome differences I see between zoo-housed and wild polar bears are statistically significant. For example, I could use PERMANOVA to test whether bacterial community composition differs between the two groups and report how much variation is associated with population. I could also test whether measures of within-sample diversity, such as richness or evenness, change between groups. Reporting effect sizes alongside p-values would help me describe how large the differences are and how much evidence there is for them.
+
+3.  What is the most important limitation or caveat?
+
+    The biggest limitation of this analysis is that I have not yet done any multivariate analysies that consider population and anatomical site together. Vaginal, vulvar, and skin samples can harbor different bacterial communities, so the mix of sites sampled in each group could impact the overall pattern. A model that includes both factors would let me test whether community composition differs between zoo-housed and wild bears after accounting for anatomical site. It could also test whether the size of that difference varies by site. Since some bears contributed samples from multiple sites, the analysis would also need to account for repeated sampling within bears. For now, I can only describe the patterns I see, while the population association after accounting for site is not yet tested.
+
+## 3. Project progress
+
+-   Cleaned repository
+
+```         
+-   made sure that all weekly notebooks were rendered to HTML
+
+-   fixed week 3 heading problem
+
+-   fixed absolute paths to relative paths
+```
+
+## 4. Where I'm stuck
+
+-   I'm sure I will find something to be stuck about but right now I am ok.
+
+## 5. Next week
+
+Remaining fixes:
+
+-   data/manifest.tsv has hard-coded paths, need to figure out how to generate with a script instead
+
+-   need to generate checksums
+
+-   double-check that code in notebooks and for project work in a clean session
+
+-   update readme for each directory
+
+-   need to clean repo for project
+
+-   I would like to organize the code from my notebooks into my project code area of my repo and have a very straightforward way of looking through my code for this analysis.
+
+    -   This includes maybe making some scripts for the QIIME processing so I have it for future analysis.

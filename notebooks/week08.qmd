@@ -1,8 +1,6 @@
 ---
 title: "Week 08 - eDNA and metabarcoding"
 author: Kenna
-format: html
-engine: knitr
 ---
 
 ### 1. This week's analysis
@@ -74,8 +72,16 @@ write.csv(taxon_counts, file.path(output_dir, "asv-table.csv"))
 [per-sample survival table](../output/week8/read-survival.csv) and [sample taxon count table](../output/week8/asv-table.csv).
 
 ```{r}
-#Load the per-blank counts and the list of ASVs detected in blanks
+# data/raw is gitignored, so check that the blank files are present before using them
 blank_dir <- "../data/raw/week08-blanks"
+have_blanks <- all(file.exists(file.path(blank_dir,
+  c("blank_summary.csv", "blank_detected_asvs.csv"))))
+if (!have_blanks) cat("Blank files not found in", blank_dir,
+                      "- skipping the extraction-blank summary.\n")
+```
+
+```{r, eval=have_blanks}
+#Load the per-blank counts and the list of ASVs detected in blanks
 blanks <- read.csv(file.path(blank_dir, "blank_summary.csv"))
 blank_asvs <- read.csv(file.path(blank_dir, "blank_detected_asvs.csv"))
 
@@ -111,7 +117,7 @@ cat("Distinct ASVs across blanks:", length(detected_in_blanks), "\n")
 cat("Blank ASVs also detected in bear specimens:", length(shared_asvs), "\n")
 
 
-out_dir <- "../output/week08"
+out_dir <- "../output/week8"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 write.csv(blanks[c("sample_id", "bacterial_reads", "detected_asvs")],
           file.path(out_dir, "extraction-blank-summary.csv"), row.names = FALSE)
@@ -183,9 +189,9 @@ for (site in sites) {
 invisible(dev.off())
 ```
 
-![Observed ASV richness by population and anatomical site](../output/week08/alpha-richness-by-site.png)
+![Observed ASV richness by population and anatomical site](../output/week8/alpha-richness-by-site.png)
 
-![Bray--Curtis community composition by population and anatomical site](../output/week8/beta-bray-curtis-by-site.png) \`\`\`
+![Bray--Curtis community composition by population and anatomical site](../output/week8/beta-bray-curtis-by-site.png)
 
 ### 2. Reflection questions
 

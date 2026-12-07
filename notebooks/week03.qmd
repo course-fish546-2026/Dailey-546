@@ -1,34 +1,13 @@
 ---
 title: "Week 3 -  Mapping or Quantification Slice"
-editor: visual
 date: 10/22/26
+format: html
+engine: knitr
+execute:
+  enabled: false
 ---
 
-\-\--
-
-\<!\--
-
-Before you push, check:
-
-\[ \] this .qmd AND its rendered .html are both committed
-
-\[ \] rendered from a clean session (Session \> Restart R, then Render)
-
-\[ \] paths are relative, not absolute: from notebooks/, use ../ (e.g. ../output/weekNN/)
-
-\[ \] tables and figures are saved under output/weekNN/, not only printed here
-
-\[ \] nothing under data/raw/ is committed
-
-\[ \] software, platform, and container/environment are named
-
-\[ \] the commit link is posted as a comment on your Project Proposal issue
-
-Rubric: https://sr320.github.io/course-fish546-2026/how-we-work.html#weekly-entry-rubric
-
-\--\>
-
-\## 1. This week's analysis
+## 1. This week's analysis
 
 ```{bash}
 mkdir ~/Dailey-546/output/week3/03.2-metabarcoding-workflow
@@ -187,6 +166,7 @@ qiime metadata tabulate \
   --o-visualization output/project/16s-taxonomy.qzv
 
 ```
+
 ```{bash}
 #taxa barplot
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
@@ -211,7 +191,7 @@ qiime diversity alpha-rarefaction \
   --p-max-depth 100000 \
   --p-steps 30 \
   --o-visualization output/project/16s-alpha-rarefaction.qzv
-```  
+```
 
 ```{bash}
 source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
@@ -222,31 +202,28 @@ qiime feature-table summarize \
   --o-visualization output/project/16s-table-summary.qzv
 ```
 
-
-
-\## 2. Reflection questions
+## 2. Reflection questions
 
 1.  What is the difference between mapping reads to a reference and assembling reads without one?
 
 Assembling reads without a reference (de novo assembly) reconstructs longer DNA sequences by identifying overlaps among shorter reads and joining them together without any reference genome. Mapping aligns reads to an existing reference genome to determine where they likely originated.
 
-2.  What intermediate summary would you inspect before trusting a mapping or quantification result?
-It is important to check the number of input reads, number or proportion mapped, the output file size and format, check out asmall preview of the result, and also look at logs or summary reports.
+2.  What intermediate summary would you inspect before trusting a mapping or quantification result? It is important to check the number of input reads, number or proportion mapped, the output file size and format, check out asmall preview of the result, and also look at logs or summary reports.
 
 3.  What is the smallest meaningful workflow slice you can run for your project this week?
 
 I think the smallest workflow slice would be to get my project reads to a place where they are ready to be used for more complex analyses, so importing into qiime, trimming, and cleaning up the reads with dada2. Each step is more processing intensive than I expected and takes a lot of time (typing this while I wait on my dada2 denoising) so I think getting my reads prepared for visualizations and analysis is a good step.
 
-\## 3. Project progress
+## 3. Project progress
 
 Super excited on the progress I made this week! I now understand how to access Hyak if needed for my project thanks to the in class walkthrough on Thursday, which feels super helpful for my project in case I need it. I also started working through the basic metabarcoding workflow provided for 18S, but am hoping to apply it to my data which is 16s v3-v4. So far, I have used QIIME2 for the first time, made a manifest and successfully applied the manifest in QIIME2, and made my first visualization which is a check of sample read counts. I trimmed my reads and cleaned them using DADA2.
 
-\## 4. Where I'm stuck
+## 4. Where I'm stuck
 
 Nothing yet
 
-\## 5. Next week
+## 5. Next week
 
 I want to download a reference database, assign taxonomy, and make visualizations (taxa bar plot). I would also like to try more tools in QIIME, like calculating alpha diversity.
 
-\-
+

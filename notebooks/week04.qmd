@@ -97,8 +97,8 @@ res_df$transcript_id <- rownames(res_df)
 res_df <- res_df[order(res_df$padj), ]
 head(res_df)
 
-dir.create("output/week04", recursive = TRUE, showWarnings = FALSE)
-write.csv(res_df, "output/week04/dge-results.csv", row.names = FALSE)
+dir.create("../output/week04", recursive = TRUE, showWarnings = FALSE)
+write.csv(res_df, "../output/week04/dge-results.csv", row.names = FALSE)
 ```
 
 ### 2. Reflection questions

@@ -1,14 +1,15 @@
 ---
 title: "Week 00 — Repository and shell setup"
 author: "Kenna Dailey"
-date: today
+execute:
+  enabled: false
 ---
 
 ## 1. This week's analysis
 
 I created this repository from the course project template, cloned it to `~/GitHub/` on my laptop, and personalized the README. The recursive file listing below was produced with:
 
-```bash
+``` bash
 mkdir -p output/week00
 find . -path ./.git -prune -o -type f -print | sort > output/week00/file-list.txt
 head output/week00/file-list.txt
@@ -16,7 +17,7 @@ head output/week00/file-list.txt
 
 First ten lines of `output/week00/file-list.txt`:
 
-```text
+``` text
 <paste the output of head here>
 ```
 
@@ -24,15 +25,13 @@ Platform: my own computer running MacOS, Git version 2.39.2
 
 ## 2. Reflection questions
 
-1. Which tasks belong on my own computer, which on Raven, and which on Hyak? 
-Editing, git, and github belong on my own computer. Raven, the RStudio server, is for interactive analysis and most weekly work. Hyak is for the big data, for anything that Raven can't handle or needs generally more CPU.
+1.  Which tasks belong on my own computer, which on Raven, and which on Hyak? Editing, git, and github belong on my own computer. Raven, the RStudio server, is for interactive analysis and most weekly work. Hyak is for the big data, for anything that Raven can't handle or needs generally more CPU.
 
-2. One workflow habit I want to make automatic this quarter: 
-Quality control / FastQC
+2.  One workflow habit I want to make automatic this quarter: Quality control / FastQC
 
 ## 3. Project progress
 
-I am really hoping to be able to use this course and the skills I learn to work on getting started with the sequencing data I am using for my MS research. I have 16s deep sequencing data that I need to start from scratch with, doing qc and then assigning taxonomy and getting started on analysis. These are from samples of different reproductive sites on female polar bears, both wild and zoo. 
+I am really hoping to be able to use this course and the skills I learn to work on getting started with the sequencing data I am using for my MS research. I have 16s deep sequencing data that I need to start from scratch with, doing qc and then assigning taxonomy and getting started on analysis. These are from samples of different reproductive sites on female polar bears, both wild and zoo.
 
 ## 4. Where I'm stuck
 
@@ -40,5 +39,5 @@ I don't think I'm stuck yet! (yay!)
 
 ## 5. Next week
 
-- Refine the Project Proposal issue.
-- Week 01 analysis: BLAST.
+-   Refine the Project Proposal issue.
+-   Week 01 analysis: BLAST.
