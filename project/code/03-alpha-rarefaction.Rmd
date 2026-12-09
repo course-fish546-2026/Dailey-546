@@ -1,0 +1,36 @@
+---
+title: "03. Explore alpha rarefaction"
+output: html_document
+---
+
+This step summarizes read depth and plots how within-sample diversity changes as
+more reads are sampled. It uses the DADA2 ASV table for an exploratory check.
+
+```{bash}
+set -eo pipefail
+
+data_dir="$HOME/Dailey-546/project/data/processed"
+table="$data_dir/16s-table.qza"
+out="$data_dir/alpha-rarefaction"
+
+source /opt/anaconda/anaconda3/etc/profile.d/conda.sh
+conda activate qiime2-2026.7
+mkdir -p "$out"
+
+# Create summary visualizations, including per-sample read counts.
+qiime feature-table summarize \
+  --i-table "$table" \
+  --output-dir "$out/table-summary"
+
+# Plot diversity across a range of subsampling depths.
+# The maximum sets the upper end of the plot, not the final sampling depth.
+qiime diversity alpha-rarefaction \
+  --i-table "$table" \
+  --p-min-depth 10 \
+  --p-max-depth 150000 \
+  --p-steps 60 \
+  --o-visualization "$out/16s-alpha-rarefaction-150k.qzv"
+```
+
+I can use the rarefaction curves to see where diversity starts to level off. It's looking at the trade offs between higher diversity and more samples retained. 
+Shannon diversity levels off around 20,000, while observed ASVs were still increasing. Between the plotted depths closest to 20,000 and 30,000 reads, the median increase among samples retained at both depths was only 0.006 for Shannon, but about 29 observed ASVs. For exploratory analysis, either 20,000 or 30,000 reads are acceptable but for this application I think starting with 20,000 reads is acceptable and defensible.

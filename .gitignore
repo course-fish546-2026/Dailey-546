@@ -18,6 +18,28 @@ output/week3/03.2-metabarcoding-workflow/demux.qza
 output/week3/03.2-metabarcoding-workflow/16s-demux.qza
 /data/reference/
 
+# Raw sequencing reads
+/project/data/raw/
+
+# Generated manifest with Raven-specific paths
+/project/data/manifest.generated.tsv
+
+# Generated QIIME 2 results and downloaded reference files
+/project/data/processed/
+/project/data/reference/
+/data/reference/
+/data/sepp-refs-silva-128.qza
+/output/
+
+# Local R and RStudio files
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# Python cache and macOS metadata
+__pycache__/
+.DS_Store
 
 /data/silva-138.2-classifier_klind.qza
 /data/sepp-refs-silva-128.qza
