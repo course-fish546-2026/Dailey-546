@@ -28,7 +28,7 @@ Epithelial samples (*n*=43) were collected from zoo-housed female polar bears (*
 
 The 16s paired-end raw reads (compressed, in tarball format) were uploaded for downstream analyses. They were then uncompressed using untar and prepared for the first steps of quality control and preprocessing.
 
-I primarily used QIIME 2 to process paired-end V3--V4 16S rRNA gene reads. I imported the FASTQ files, reviewed per base sequencing quality, and denoised the data to generate an amplicon sequence variant (ASV) table and representative sequences. I assigned taxonomy, reviewed sequencing depth across samples, and used a phylogenetic tree with the feature table to run QIIME 2\'s phylogenetic core metrics workflow. Running core metrics is the current endpoint of my independent analysis.
+I primarily used QIIME 2 to process paired-end V3--V4 16S rRNA gene reads. I imported the FASTQ files, reviewed per base sequencing quality, and denoised the data to generate an amplicon sequence variant (ASV) table and representative sequences. I assigned taxonomy, reviewed sequencing depth across samples, and used a phylogenetic tree with the feature table to run QIIME 2's phylogenetic core metrics workflow. Running core metrics is the current endpoint of my independent analysis.
 
 ## Quality control
 
