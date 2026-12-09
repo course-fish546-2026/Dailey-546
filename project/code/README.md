@@ -1,3 +1,25 @@
 # code/
 
-Scripts and functions. Code reads from `data/` and writes to `output/`, never the other way around. Name files so the order is obvious when it matters (`01-qc.sh`, `02-map.sh`).
+This directory contains the QIIME 2 workflow for paired-end V3--V4 16S reads. The scripts use the `qiime2-2026.7` Conda environment.
+
+## Code map
+
+| File                            | What it does                                                                                                                                            | Main outputs                                                                                        |
+|------------------------|------------------------|------------------------|
+| `01-summarize-and-trim.sh`      | Generates the FASTQ manifest, imports and summarizes raw reads, removes primers with Cutadapt, and infers amplicon sequence variants (ASVs) with DADA2. | `demux.qzv`, `16s-demux.qza`, `16s-table.qza`, `16s-rep-seqs.qza`, and `16s-dada2-stats.qzv`        |
+| `02-assign-taxonomy.sh`         | Applies the trained SILVA 138.2 V3--V4 classifier to the representative ASV sequences.                                                                  | `16s-taxonomy.qza` and `16s-taxonomy.qzv`                                                           |
+| `03-alpha-rarefaction.Rmd`      | Summarizes per-sample read counts and plots exploratory alpha rarefaction curves. Run its Bash chunk on Raven.                                          | Table summaries and `16s-alpha-rarefaction-150k.qzv` in `project/data/processed/alpha-rarefaction/` |
+| `04-build-phylogenetic-tree.sh` | Uses SEPP and the SILVA 128 reference to place the ASVs in a phylogenetic tree.                                                                         | `insertion-tree.qza` and `insertion-placements.qza`                                                 |
+| `generate_manifest.py`          | Pairs forward and reverse FASTQs and removes trailing sample-number suffixes such as `_S84` from the manifest's sample IDs. Step 01 calls this helper.  | `project/data/manifest.generated.tsv`                                                               |
+| `qiime_exploration.Rmd`         | Original exploratory notebook for rarefaction, SEPP, and core metrics at 30,000 reads.                                                                  | Exploratory output under `output/project/` when run with its original paths                         |
+
+## Data and references
+
+-   Raw paired-end FASTQs live in `project/data/raw/` on Raven and are excluded from Git.
+-   SHA-256 checksums are recorded in `project/data/raw-checksums.sha256`. From the repository root, verify them with `sha256sum -c project/data/raw-checksums.sha256`.
+-   The generated manifest contains Raven-specific FASTQ paths and is ignored by Git.
+-   The numbered workflow writes QIIME 2 artifacts and visualizations to `project/data/processed/`.
+
+## Choosing a depth for core metrics
+
+Use the Step 03 rarefaction curves to see where diversity starts to level off. Before choosing a sampling depth, check how many samples and complete within-bear pairs remain at that depth in the final filtered table matched to the phylogenetic tree. Run core metrics as a separate step after tree construction.
