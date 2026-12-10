@@ -23,3 +23,27 @@ This directory contains the QIIME 2 workflow for paired-end V3--V4 16S reads. Th
 ## Choosing a depth for core metrics
 
 Use the Step 03 rarefaction curves to see where diversity starts to level off. Before choosing a sampling depth, check how many samples and complete within-bear pairs remain at that depth in the final filtered table matched to the phylogenetic tree. Run core metrics as a separate step after tree construction.
+
+## Exploratory core metrics
+
+Before choosing a depth for Step 05, check where diversity levels off and how many complete within-bear pairs remain in the final filtered, tree-matched table. The 20,000 and 30,000 read runs are exploratory.
+
+
+### PB05 sample selection
+
+There were replicates from one bear from 2024 and 2025 (PB05). I made the post-hoc decision to keep PB05's 2025 vaginal and vulvar samples (`PB05_VG02` and `PB05_VU02`) and exclude the corresponding 2024 samples (`PB05_VG01` and `PB05_VU01`). This gives PB05 one sample per site, like the rest of the individuals in this study cohort.
+
+From the repository root, save the exclusions and prepare the figure data:
+
+``` bash
+printf '%s\n' PB05_VG01 PB05_VU01 > project/data/figure-exclusions.txt
+Rscript project/code/07-prepare-figure-data.R project/data/metadata.tsv project/data/figure-exclusions.txt
+```
+
+After Step 07 succeeds, generate the figure:
+
+``` bash
+Rscript project/code/08-plot-reproductive-microbiome.R
+```
+
+The Step 07 run retained **15 wild and 6 zoo bears for vaginal samples** and **16 wild and 6 zoo bears for vulvar samples**. The audit, figure, and caption go in `project/data/processed/figure-data/`.

@@ -1,0 +1,79 @@
+---
+title: "Characterizing the Reproductive Microbiome of Wild and Zoo-housed Polar Bears"
+output: html_document
+date: "2026-12-04"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Introduction
+
+------------------------------------------------------------------------
+
+The North American ex situ polar bear population is aging and reproducing too slowly to sustain itself (Faust & Jungheim, 2025). Few cubs are born, and neonatal mortality is high (Curry et al., 2015). Zoo-housed females also commonly develop peri-vulvar ulcerative dermatitis, a poorly understood inflammatory condition that has not been reported in wild polar bears (Curry et al., 2024; Travis et al., 2025; Belting et al., 2009). The cause of these lesions and their potential relationship to reproductive health remain unclear.
+
+Studies in other mammals suggest that reproductive microbial communities can influence epithelial barrier function, local immune activity, and resistance to colonization by opportunistic pathogens (Vitale et al., 2021; Plesniarski et al., 2021; Nelson et al., 2015). Shifts in these communities have been associated with adverse reproductive outcomes in humans, and changes in skin microbial communities have been linked to inflammatory conditions in dogs (Su et al., 2024; Hoffmann et al., 2014). These findings have informed this investigation of whether bacterial community composition differs between wild and zoo-housed polar bears and whether those differences are associated with peri-vulvar lesions in the zoo-housed population.
+
+## Experimental Design
+
+Epithelial samples (*n*=43) were collected from zoo-housed female polar bears (*n*=6) across multiple institutions during opportunistic sedated examinations in 2024 and 2025.Sample collections were conducted in accordance with approved institutional protocols and relevant permitting requirements. Samples were obtained using a sterile swab from the vulva and vagina. ![Figure 1. Taking lesion samples during a reproductive exam of female polar bear](images/reproexam.png) In individuals presenting with peri-vulvar ulcerative lesions, additional swabs were collected from the most severe lesion and, when present, a secondary lesion. Nearby unaffected and healthy-looking skin was also swabbed. Matched reproductive samples were also collected from wild adult female polar bears (*n*=16) from the Southeast Greenland subpopulation during fieldwork in March and April 2025 (*n*=8) and 2026 (*n*=8). Swabs were immediately placed in DNA/RNA Shield (Zymo Research, Irvine, CA, USA) and stored at −20°C until DNA extraction. DNA was extracted using a modified DNEasy PowerSoil Pro Kit (QIAGEN, Hilden, Germany).
+
+16S V3-V4 gene seqencing was performed on an Illumina MiSeq using the following primers: S-D-Bact-0341-b-S-17/S-D-Bact-0785-a-A-21. These have been demonstrated in previous studies to be excellent for a variety of microbiome research, including reproductive tissues. The sequencing run also included 9 extraction blanks and 2 known mock-community positive controls.
+
+## Workflow
+
+I started with compressed paired-end FASTQ files from sequencing the V3-V4 region of the 16S rRNA gene. After extracting the files on Raven, I generated a manifest that paired each sample's forward and reverse reads and standardized the sample IDs by removing trailing Illumina sample-number suffixes. I used the manifest to import the reads into QIIME 2 and reviewed the forward and reverse quality profiles before trimming.
+
+I used Cutadapt to remove the V3-V4 primers and discard read pairs that failed its primer check. I then used DADA2 to truncate the forward and reverse reads to 270 and 200 bases, respectively, filter low-quality reads, correct sequencing errors, merge overlapping read pairs, and remove chimeras. This gave me an amplicon sequence variant (ASV) table with counts for each sample and a representative sequence for each ASV. I used the DADA2 statistics to see how many reads each sample retained through filtering, denoising, merging, and chimera removal.
+
+Next, I used the representative sequences for two purposes. I assigned taxonomy with a SILVA 138.2 classifier trained for the V3-V4 region, which gave me a taxonomic label and confidence score for each ASV. I also placed the sequences into a SILVA 128 reference tree with SEPP so I could calculate diversity metrics that account for evolutionary relationships among ASVs. In parallel, I summarized sequencing depth and reviewed alpha rarefaction curves to see how estimates of within-sample diversity and the number of retained samples changed with sampling depth.
+
+![*Figure 2.* Shannon rarefaction curves and sample retention](images/shannon-rarefaction.png)
+
+For my exploratory QIIME 2 analysis, I matched the ASV table to the SEPP tree and ran phylogenetic core metrics at 30,000 reads per sample. Samples with fewer than 30,000 reads after tree matching were excluded from that run. The workflow produced within-sample measures such as Shannon diversity and Faith's phylogenetic diversity, between-sample distances such as Bray-Curtis and UniFrac, and ordinations for visualizing differences among samples. Core metrics were the endpoint of my independent QIIME 2 analysis. The current script also supports an exploratory run at 20,000 reads, its default setting.
+
+I then began the process of visualization. I exported the original ASV counts and taxonomy to R and joined them to the sample metadata. I retained bacterial ASVs, removed mitochondrial and chloroplast assignments, and applied a minimum of 3,000 bacterial reads per sample. I compared zoo-housed and wild bears separately for vaginal and vulvar samples. For the Shannon panel, I averaged each sample's diversity over 50 sub-samples of 3,000 bacterial reads. This is so I could calculate a Shannon diversity using the same number of reads for every sample, preventing bias from having more reads with the chance to detect uncommon bacteria. With the Shannon diversity panel, the goal is to see how diverse each sample was. Shannon diversity captures both how many bacterial types were detected and how evenly reads were spread across them.
+
+For the community composition panel, I wanted to see whether samples contained similar bacteria in similar proportions. I used all the retained bacterial reads to calculate the proportion belonging to each bacteria type. To do this, I calculated Bray-Curtis distances from the unrarefied bacterial relative abundances and used principal coordinates analysis (PCoA) to show which samples had more similar community profiles within each site. Points closer together generally represent samples with more similar communities.
+
+## Results
+
+![*Figure 3.* **Bacterial diversity and community composition in vaginal and vulvar samples from zoo-housed and wild polar bears.** (A) Shannon diversity for each bear at each site, averaged across 50 random subsamples of 3,000 bacterial reads. Horizontal bars show group medians. (B) Principal coordinates analysis (PCoA) based on Bray--Curtis distances, calculated separately for each site using bacterial ASV relative abundances from all retained reads. Points closer together represent samples with more similar bacterial communities. Vaginal samples included 6 zoo-housed and 15 wild bears, and vulvar samples included 6 zoo-housed and 16 wild bears.](../data/processed/figure-data/reproductive-microbiome.png)
+
+## Caveats & Limitations
+
+The biggest limitation of this analysis is that there are several factors that can influence the microbiome, and I am only looking at one of those which is population. Especially between two populations under human care vs. the wild, and in completely different climates, there could be several factors other than population contributing to any differences in microbiome.
+
+Additionally, this analysis is exploratory for right now. I have not yet done any multivariate analysies that consider population and anatomical site together. Vaginal, vulvar, and skin samples can harbor different bacterial communities, so the mix of sites sampled in each group could impact the overall pattern. A model that includes both factors would let me test whether community composition differs between zoo-housed and wild bears after accounting for anatomical site. It could also test whether the size of that difference varies by site. Since some bears contributed samples from multiple sites, the analysis would also need to account for repeated sampling within bears. Another caveat is that I have not done any pairwise testing. Visually, there appears to be differences in population and anatomical site, but I do not have a p-value to justify that. For now, I can only describe the patterns I see, while the population association after accounting for site is not yet tested. Lesions are also not included in this exploratory analysis.
+
+## Next Steps
+
+For this class project, I used Shannon diversity and Bray--Curtis ordination to explore the reproductive microbiome of zoo-housed and wild polar bears. Before formally testing those patterns, I would finalize the bacterial ASV filtering and review the extraction blanks and mock communities. The blanks would help identify potential background contamination, and the mock communities would show whether the workflow recovered the expected bacteria. I would also set clear rules for which bears and samples to include, including how to handle repeat sampling and which bears have both vaginal and vulvar samples for paired comparisons.
+
+With those decisions in place, I would test whether Shannon diversity differs between zoo-housed and wild bears at each site using a permutation test. I would use Bray--Curtis PERMANOVA to test for differences in overall community composition and check whether the groups differ in how variable their communities are. For vaginal--vulvar comparisons, I would account for the fact that the two samples came from the same bear.
+
+Finally, I would use MaAsLin 3 to ask which bacterial taxa are associated with population or anatomical site, and whether those associations reflect how often a taxon was detected or how abundant it was when detected. ANCOM-BC is another option if the main question is which taxa differ in abundance.
+
+## References
+
+Belting, T., Briggs, M., Burke, M., Cutting, A., Dunn, K., Frank, B., \... & Winhall, W. R. (2009). Polar bear (Ursus maritimus) care manual. Association of Zoos and Aquariums.
+
+Curry, E., Safayi, S., Meyerson, R., & Roth, T. (2015). Reproductive trends of captive polar bears in North American zoos: A historical analysis. Journal of Zoo and Aquarium Research, 3(3), 99--106.
+
+Curry, E., Barnes, J., Donelan, E., Wojtusik, J., Kennedy, V., Virgin, E. E., \... & Roth, T. L. (2024). Reproductive health assessments in female polar bears: anatomy, pathology, and diagnostic techniques. *Theriogenology Wild*, *5*, 100105.
+
+Faust, L., & Jungheim, A. (2025). Polar bear (Ursus maritimus) population viability analysis report for bears at U.S. AZA facilities. Lincoln Park Zoo.
+
+Hoffmann, A. R., Patterson, A. P., Diesel, A., Lawhon, S. D., Ly, H. J., Stephenson, C. E., \... & Olivry, T. (2014). The skin microbiome in healthy and allergic dogs. PLOS ONE, 9, e83197. <https://doi.org/10.1371/journal.pone.0083197>
+
+Nelson, T. M., Borgogna, J. L., Brotman, R. M., Ravel, J., Walk, S. T., & Yeoman, C. J. (2015). Vaginal biogenic amines: Biomarkers of bacterial vaginosis or precursors to vaginal dysbiosis? Frontiers in Physiology, 6. https://doi.org/10.3389/fphys.2015.00253
+
+Plesniarski, A., Siddik, A. B., & Su, R. C. (2021). The microbiome as a key regulator of female genital tract barrier function. Frontiers in Cellular and Infection Microbiology, 11, 790627. https://doi.org/10.3389/fcimb.2021.790627
+
+Su, W., Gong, C., Zhong, H., Yang, H., Chen, Y., Wu, X., Jin, J., Xi, H., & Zhao, J. (2024). Vaginal and endometrial microbiome dysbiosis associated with adverse embryo transfer outcomes. Reproductive Biology and Endocrinology, 22(1), 111. <https://doi.org/10.1186/s12958-024-01274-y>
+
+Travis, A.-M., Luff, J., Womble, M., Garner, M. M., & LaDouceur, E. E. B. (2025). Viral and squamous papillomas in captive polar bears (Ursus maritimus). Veterinary Pathology, 62(5), 767--772. <https://doi.org/10.1177/03009858251317478>
+
+Vitale, S. G., Ferrari, F., Ciebiera, M., Zgliczyńska, M., Rapisarda, A. M. C., Vecchio, G. M., Pino, A., Angelico, G., Knafel, A., Riemma, G., De Franciscis, P., & Cianci, S. (2021). The role of genital tract microbiome in fertility: A systematic review. International Journal of Molecular Sciences, 23(1), 180. https://doi.org/10.3390/ijms23010180
