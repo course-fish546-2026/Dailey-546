@@ -1,6 +1,10 @@
 ---
 title: "Characterizing the Reproductive Microbiome of Wild and Zoo-housed Polar Bears"
-output: html_document
+author: Kenna Dailey
+bookdown::epub_book:
+    toc: true
+    number_sections: true
+    epub_version: "epub3"
 date: "2026-12-04"
 ---
 
@@ -40,7 +44,7 @@ For the community composition panel, I wanted to see whether samples contained s
 
 ## Results
 
-![*Figure 3.* **Bacterial diversity and community composition in vaginal and vulvar samples from zoo-housed and wild polar bears.** (A) Shannon diversity for each bear at each site, averaged across 50 random subsamples of 3,000 bacterial reads. Horizontal bars show group medians. (B) Principal coordinates analysis (PCoA) based on Bray--Curtis distances, calculated separately for each site using bacterial ASV relative abundances from all retained reads. Points closer together represent samples with more similar bacterial communities. Vaginal samples included 6 zoo-housed and 15 wild bears, and vulvar samples included 6 zoo-housed and 16 wild bears.](../data/processed/figure-data/reproductive-microbiome.png)
+![*Figure 3.* Bacterial diversity and community composition in vaginal and vulvar samples from zoo-housed and wild polar bears. (A) Shannon diversity for each bear at each site, averaged across 50 random subsamples of 3,000 bacterial reads. Horizontal bars show group medians. (B) Principal coordinates analysis (PCoA) based on Bray--Curtis distances, calculated separately for each site using bacterial ASV relative abundances from all retained reads. Points closer together represent samples with more similar bacterial communities. Vaginal samples included 6 zoo-housed and 15 wild bears, and vulvar samples included 6 zoo-housed and 16 wild bears.](../data/processed/figure-data/reproductive-microbiome.png)
 
 ## Caveats & Limitations
 
