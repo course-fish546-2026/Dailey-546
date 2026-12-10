@@ -46,6 +46,10 @@ For the community composition panel, I wanted to see whether samples contained s
 
 ![*Figure 3.* Bacterial diversity and community composition in vaginal and vulvar samples from zoo-housed and wild polar bears. (A) Shannon diversity for each bear at each site, averaged across 50 random subsamples of 3,000 bacterial reads. Horizontal bars show group medians. (B) Principal coordinates analysis (PCoA) based on Bray--Curtis distances, calculated separately for each site using bacterial ASV relative abundances from all retained reads. Points closer together represent samples with more similar bacterial communities. Vaginal samples included 6 zoo-housed and 15 wild bears, and vulvar samples included 6 zoo-housed and 16 wild bears.](../data/processed/figure-data/reproductive-microbiome.png)
 
+Zoo-housed bears had higher median Shannon diversity than wild bears at both reproductive sites (Figure 3A). Wild bears showed a wider range of diversity values at both sites, although the groups do overlap.
+
+In the Bray--Curtis ordinations, most zoo-housed bears grouped toward the lower part of each plot, while wild bears were more widely spread (Figure 3B). A few samples from each group fell near samples from the other group. These visual patterns suggest differences in bacterial diversity and community composition between zoo-housed and wild bears at both sites.
+
 ## Caveats & Limitations
 
 The biggest limitation of this analysis is that there are several factors that can influence the microbiome, and I am only looking at one of those which is population. Especially between two populations under human care vs. the wild, and in completely different climates, there could be several factors other than population contributing to any differences in microbiome.
@@ -54,7 +58,7 @@ Additionally, this analysis is exploratory for right now. I have not yet done an
 
 ## Next Steps
 
-For this class project, I used Shannon diversity and Bray--Curtis ordination to explore the reproductive microbiome of zoo-housed and wild polar bears. Before formally testing those patterns, I would finalize the bacterial ASV filtering and review the extraction blanks and mock communities. The blanks would help identify potential background contamination, and the mock communities would show whether the workflow recovered the expected bacteria. I would also set clear rules for which bears and samples to include, including how to handle repeat sampling and which bears have both vaginal and vulvar samples for paired comparisons.
+For this project, I used Shannon diversity and Bray--Curtis ordination to explore the reproductive microbiome of zoo-housed and wild polar bears. Before formally testing those patterns, I would finalize the bacterial ASV filtering and review the extraction blanks and mock communities. The blanks would help identify potential background contamination, and the mock communities would show whether the workflow recovered the expected bacteria. I would also set clear rules for which bears and samples to include, including how to handle repeat sampling and which bears have both vaginal and vulvar samples for paired comparisons.
 
 With those decisions in place, I would test whether Shannon diversity differs between zoo-housed and wild bears at each site using a permutation test. I would use Bray--Curtis PERMANOVA to test for differences in overall community composition and check whether the groups differ in how variable their communities are. For vaginal--vulvar comparisons, I would account for the fact that the two samples came from the same bear.
 
