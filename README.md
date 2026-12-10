@@ -11,7 +11,7 @@ By Week 10, I will have developed a reproducible 16S rRNA gene analysis workflow
 ## Repository map
 
 | Path                      | What                                                                                                                  |
-|---------------------------|-----------------------------------------------------------------------------------------------------------------------|
+|----------------|-------------------------------------------------------|
 | `code/`                   | Scripts and functions that turn data into output                                                                      |
 | `output/`                 | Tables and figures written by code, one subfolder per week (`output/week03/`)                                         |
 | `data/`                   | data for weekly exercises                                                                                             |
