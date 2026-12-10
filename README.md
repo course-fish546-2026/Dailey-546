@@ -2,7 +2,7 @@
 
 > How does the reproductive microbiome differ between zoo and wild female polar bears? I plan on using raw 16s data sequenced from swabs of different reproductive sites on both wild and zoo polar bears. These samples were collected as part of my MS research.
 
-**Course:** FISH 546, Bioinformatics for Environmental Sciences, Autumn 2026 · [course site](https://sr320.github.io/course-fish546-2026/) · [my Project Proposal issue](https://github.com/sr320/course-fish546-2026/issues/%3Cnumber%3E) · [Final Compendium Report: Polar Bear Reproductive Microbiome](project/docs/report.html)
+**Course:** FISH 546, Bioinformatics for Environmental Sciences, Autumn 2026 · [course site](https://sr320.github.io/course-fish546-2026/) · [my Project Proposal issue](https://github.com/sr320/course-fish546-2026/issues/%3Cnumber%3E) · [View the final compendium report](https://course-fish546-2026.github.io/Dailey-546/report.html)
 
 ## Endpoint
 
@@ -11,7 +11,8 @@ By Week 10, I will have developed a reproducible 16S rRNA gene analysis workflow
 ## Repository map
 
 | Path                      | What                                                                                                                  |
-|----------------|-------------------------------------------------------|
+|---------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| `docs/`                   | report.html for publishing final report on github                                                                     |
 | `code/`                   | Scripts and functions that turn data into output                                                                      |
 | `output/`                 | Tables and figures written by code, one subfolder per week (`output/week03/`)                                         |
 | `data/`                   | data for weekly exercises                                                                                             |
