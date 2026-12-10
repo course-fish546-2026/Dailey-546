@@ -43,3 +43,6 @@ __pycache__/
 
 /data/silva-138.2-classifier_klind.qza
 /data/sepp-refs-silva-128.qza
+
+/code/workflow-annotation
+/notebooks/workflow-annotation
